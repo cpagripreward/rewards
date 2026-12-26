@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RewardVault — Claim Your Gift Cards &amp; Rewards</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060913;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bg-ambient {
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.08) 0%, transparent 48%);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.76);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-ambient min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+    <!-- ==================== ADMIN TOP BAR (HIDDEN BY DEFAULT, SHOWN ONLY IF ?admin=1) ==================== -->
+    <div id="admin-top-bar" class="hidden bg-emerald-950/90 border-b border-emerald-500/30 px-4 py-2 text-xs text-emerald-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-semibold">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Admin Preview Mode Active — Offer IDs are visible only to you.</span>
+            </div>
+            <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Admin / Edit Offers</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-[#060913]/85 backdrop-blur-xl border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                </div>
+                <span class="font-extrabold text-lg tracking-tight text-white">RewardVault</span>
+            </a>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>Rewards Available Today</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-7xl mx-auto px-4 pt-8 pb-16">
+
+        <!-- HERO SECTION -->
+        <section class="text-center max-w-2xl mx-auto mb-8">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-xs font-semibold mb-4">
+                <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span>Verified Promotional Rewards</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight mb-3">
+                Claim Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400">Gift Cards</span> &amp; Digital Rewards
+            </h1>
+
+            <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-6">
+                Choose a reward card below, proceed to the official sponsor page, and complete quick promotional steps to qualify.
+            </p>
+
+            <!-- 3-Step Micro-Guide -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 mb-5">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="flex flex-col items-center">
+                        <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center justify-center mb-1.5">1</div>
+                        <span class="text-[11px] sm:text-xs font-semibold text-slate-200 leading-tight">Pick a Reward</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-7 h-7 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-300 text-xs font-bold flex items-center justify-center mb-1.5">2</div>
+                        <span class="text-[11px] sm:text-xs font-semibold text-slate-200 leading-tight">Enter Basic Info</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-7 h-7 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold flex items-center justify-center mb-1.5">3</div>
+                        <span class="text-[11px] sm:text-xs font-semibold text-slate-200 leading-tight">Complete Steps</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400 font-medium">
+                <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    No Credit Card Required
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Takes 1–2 Minutes
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    Mobile Friendly
+                </span>
+            </div>
+        </section>
+
+        <!-- CATEGORY FILTER TABS -->
+        <section aria-label="Filter Rewards" class="mb-6">
+            <div id="category-tabs" class="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- OFFERS GRID (1 col mobile, 2 cols tablet, 3-4 cols desktop) -->
+        <section aria-label="Available Rewards" class="mb-14">
+            <div id="offers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Populated by JS -->
+            </div>
+            <div id="empty-state" class="hidden glass-card rounded-3xl p-8 text-center">
+                <p class="text-slate-300 font-semibold text-sm">No rewards available in this category right now.</p>
+                <button type="button" onclick="setCategory('All')" class="mt-3 px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition-colors">
+                    View All Rewards
+                </button>
+            </div>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section class="max-w-2xl mx-auto mb-12">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">Frequently Asked Questions</h2>
+            <div class="space-y-2.5">
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 text-sm font-semibold text-slate-100 hover:bg-slate-800/40 transition-colors">
+                        <span>How do I claim a reward?</span>
+                        <svg class="faq-chevron w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="hidden px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+                        Select any reward card above, tap "Claim Reward", and continue to the official sponsor page. Follow the simple instructions and complete the required steps to qualify.
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 text-sm font-semibold text-slate-100 hover:bg-slate-800/40 transition-colors">
+                        <span>Why is my email or ZIP code requested?</span>
+                        <svg class="faq-chevron w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="hidden px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+                        Sponsors use your email to send confirmation and delivery details, and your ZIP code to verify that the promotional campaign is active in your region.
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 text-sm font-semibold text-slate-100 hover:bg-slate-800/40 transition-colors">
+                        <span>Are all offers available in every country?</span>
+                        <svg class="faq-chevron w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="hidden px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+                        Offer availability depends on your country and device. If a specific campaign is unavailable in your region, our partner will automatically show you the best active alternative.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER & COMPLIANCE DISCLAIMER -->
+        <footer class="max-w-3xl mx-auto border-t border-slate-800/80 pt-6 text-center relative">
+            <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed max-w-2xl mx-auto">
+                Independent promotional rewards page. Trademarks belong to their respective owners. Completion of sponsor requirements is needed to qualify.
+            </p>
+            <div class="mt-3 flex items-center justify-center text-[11px] text-slate-500">
+                <span>&copy; <span id="year-span"></span> RewardVault. All rights reserved.</span>
+            </div>
+
+            <!-- Tiny Subtle Admin Lock Icon in Bottom-Right Corner -->
+            <button type="button" onclick="openAdminModal()" title="Admin Offer Manager" aria-label="Open Admin Offer Manager" class="absolute right-0 bottom-0 p-2 text-slate-700 hover:text-emerald-400 transition-colors rounded-lg">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+        </footer>
+    </main>
+
+    <!-- ==================== 2-STEP CLAIM MODAL ==================== -->
+    <div id="claim-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modal-offer-title">
+        <div class="glass-card rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-700/80 relative">
+            <button type="button" onclick="closeClaimModal()" class="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Close modal">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <!-- Offer Summary -->
+            <div class="flex items-center gap-3.5 mb-5 pr-6">
+                <div id="modal-value-badge" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shadow-lg shrink-0">
+                    $500
+                </div>
+                <div class="min-w-0">
+                    <span id="modal-offer-category" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Shopping</span>
+                    <h3 id="modal-offer-title" class="font-bold text-base text-white leading-snug truncate">Shopping Gift Card Reward</h3>
+                </div>
+            </div>
+
+            <!-- Step 1: Checking Availability -->
+            <div id="modal-step-checking" class="py-3 text-center">
+                <div class="inline-flex items-center gap-2 text-emerald-400 text-xs font-semibold mb-3">
+                    <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle class="opacity-25" cx="12" cy="12" r="10"/><path class="opacity-90" d="M4 12a8 8 0 0 1 8-8"/></svg>
+                    <span>Checking availability...</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="modal-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-75" style="width: 0%;"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2.5">Verifying active sponsor slots for your device</p>
+            </div>
+
+            <!-- Step 2: Offer Available -> Direct Anchor Link (Never blocked by mobile popup blockers) -->
+            <div id="modal-step-ready" class="hidden">
+                <div class="flex items-center justify-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 rounded-xl py-2 px-3 mb-4 text-xs font-bold">
+                    <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>Offer Available! Click Continue to Claim</span>
+                </div>
+
+                <ul class="space-y-2 mb-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300">
+                    <li class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Enter valid details on the sponsor page</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Complete the required steps to qualify</span>
+                    </li>
+                </ul>
+
+                <a id="modal-continue-link" href="#" target="_blank" rel="noopener noreferrer nofollow" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                    <span>Continue to Claim &rarr;</span>
+                </a>
+
+                <p class="text-[11px] text-slate-500 text-center mt-3">Opens securely in a new tab</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN OFFER EDITOR & EXPORT MODAL ==================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+        <div class="bg-[#0b1120] rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-slate-700/80 shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
+                <div>
+                    <h3 id="admin-modal-title" class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Admin — Edit CPAGrip Offers</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">All 8 verified links (Publisher ID u=2557343) are pre-loaded. Edit details and export a clean index.html.</p>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close admin modal">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-3">
+                <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-3 text-xs text-emerald-200 leading-relaxed">
+                    <strong>Tip:</strong> Public visitors do <em>not</em> see Offer IDs or the Admin bar. To preview Offer IDs on cards anytime, add <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-300">?admin=1</code> to your page URL.
+                </div>
+
+                <div id="admin-offers-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="px-5 py-4 border-t border-slate-800 bg-slate-900/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                <button type="button" onclick="resetDefaultOffers()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+                    Reset to Verified Defaults
+                </button>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" onclick="saveAdminEdits()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-700">
+                        Save &amp; Preview
+                    </button>
+                    <button type="button" onclick="downloadCleanHtml()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/20">
+                        Download Clean index.html
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 border border-emerald-500/40 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium whitespace-nowrap">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="toast-message">Saved!</span>
+    </div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        // __OFFERS_CONFIG_START__
+        const DEFAULT_OFFERS = [
+            {
+                id: "76130",
+                title: "Shopping Gift Card Reward",
+                value: "$500",
+                category: "Shopping",
+                country: "US / Global",
+                device: "All Devices",
+                accent: "#10B981",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=76130"
+            },
+            {
+                id: "75895",
+                title: "Instant Cash & Wallet Reward",
+                value: "$750",
+                category: "Cash",
+                country: "US / Global",
+                device: "Mobile",
+                accent: "#0EA5E9",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=75895"
+            },
+            {
+                id: "75294",
+                title: "Grocery & Essentials Voucher",
+                value: "$500",
+                category: "Shopping",
+                country: "US / Global",
+                device: "All Devices",
+                accent: "#22C55E",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=75294"
+            },
+            {
+                id: "75529",
+                title: "Digital Store Gift Card",
+                value: "$250",
+                category: "Tech",
+                country: "US / Global",
+                device: "All Devices",
+                accent: "#6366F1",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=75529"
+            },
+            {
+                id: "76099",
+                title: "Dining & Food Delivery Card",
+                value: "$100",
+                category: "Food",
+                country: "US / Global",
+                device: "Mobile",
+                accent: "#F59E0B",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=76099"
+            },
+            {
+                id: "74869",
+                title: "Entertainment & Gaming Card",
+                value: "$100",
+                category: "Entertainment",
+                country: "US / Global",
+                device: "All Devices",
+                accent: "#EC4899",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=74869"
+            },
+            {
+                id: "76109",
+                title: "Lifestyle & Fashion Voucher",
+                value: "$250",
+                category: "Shopping",
+                country: "US / Global",
+                device: "Mobile",
+                accent: "#8B5CF6",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=76109"
+            },
+            {
+                id: "75165",
+                title: "Exclusive Bonus Reward",
+                value: "$500",
+                category: "Cash",
+                country: "US / Global",
+                device: "All Devices",
+                accent: "#14B8A6",
+                url: "https://singingfiles.com/show.php?l=0&u=2557343&id=75165"
+            }
+        ];
+        // __OFFERS_CONFIG_END__
+
+        const STORAGE_KEY = "rewardvault_audited_offers_v1";
+        let offers = JSON.parse(JSON.stringify(DEFAULT_OFFERS));
+        let activeCategory = "All";
+        let isAdminMode = false;
+        let progressInterval = null;
+        let toastTimeout = null;
+
+        /**
+         * Detect ?admin=1 query parameter to enable admin bar and Offer ID tags
+         */
+        function detectAdminMode() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                isAdminMode = params.get("admin") === "1";
+                const bar = document.getElementById("admin-top-bar");
+                if (bar) {
+                    if (isAdminMode) {
+                        bar.classList.remove("hidden");
+                    } else {
+                        bar.classList.add("hidden");
+                    }
+                }
+            } catch (err) {
+                isAdminMode = false;
+            }
+        }
+
+        /**
+         * Load saved offers from localStorage if available
+         */
+        function loadOffers() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        offers = parsed;
+                    }
+                }
+            } catch (err) {
+                // Fallback safely to DEFAULT_OFFERS
+            }
+        }
+
+        /**
+         * Inline SVG icons per category (zero external dependencies)
+         */
+        function getCategorySvg(category) {
+            const cat = (category || "").toLowerCase();
+            if (cat === "cash") {
+                return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>';
+            }
+            if (cat === "shopping") {
+                return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+            }
+            if (cat === "tech") {
+                return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+            }
+            if (cat === "food") {
+                return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>';
+            }
+            if (cat === "entertainment") {
+                return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>';
+            }
+            return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
+        }
+
+        /**
+         * Build dynamic category filter tabs
+         */
+        function renderCategoryTabs() {
+            const container = document.getElementById("category-tabs");
+            if (!container) return;
+
+            const uniqueCats = ["All"];
+            offers.forEach(o => {
+                const c = (o.category || "Rewards").trim();
+                if (c && !uniqueCats.includes(c)) uniqueCats.push(c);
+            });
+
+            if (!uniqueCats.includes(activeCategory)) activeCategory = "All";
+
+            container.innerHTML = uniqueCats.map(cat => {
+                const count = cat === "All"
+                    ? offers.length
+                    : offers.filter(o => (o.category || "").toLowerCase() === cat.toLowerCase()).length;
+                const active = activeCategory === cat;
+                const cls = active
+                    ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20"
+                    : "bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white";
+
+                return `
+                    <button type="button" onclick="setCategory('${escapeHtml(cat)}')" class="px-3.5 py-2 rounded-full text-xs font-bold border whitespace-nowrap transition-all ${cls}">
+                        ${escapeHtml(cat)} (${count})
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderOffersGrid();
+        }
+
+        /**
+         * Render Offer Cards
+         */
+        function renderOffersGrid() {
+            const grid = document.getElementById("offers-grid");
+            const emptyState = document.getElementById("empty-state");
+            if (!grid || !emptyState) return;
+
+            const filtered = offers
+                .map((offer, idx) => ({ ...offer, idx }))
+                .filter(o => activeCategory === "All" || (o.category || "").toLowerCase() === activeCategory.toLowerCase());
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            grid.innerHTML = filtered.map(offer => {
+                const accent = escapeHtml(offer.accent || "#10B981");
+                const idTagHtml = isAdminMode
+                    ? `<span class="text-[10px] font-mono font-semibold text-white/90 bg-black/35 px-2 py-0.5 rounded-lg border border-white/15">#${escapeHtml(offer.id)}</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/90 bg-black/25 px-2 py-0.5 rounded-lg border border-white/15">Verified</span>`;
+
+                return `
+                    <article class="glass-card rounded-3xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 shadow-xl shadow-black/25">
+                        <!-- Card Visual Header -->
+                        <div class="relative p-4 pb-5 overflow-hidden" style="background: linear-gradient(135deg, ${accent} 0%, #0f172a 140%);">
+                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                            <div class="flex items-center justify-between gap-2 mb-4 relative z-10">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/30 text-white border border-white/15">
+                                    ${escapeHtml(offer.category)}
+                                </span>
+                                ${idTagHtml}
+                            </div>
+
+                            <div class="flex items-end justify-between gap-2 relative z-10">
+                                <div>
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-white/75 mb-0.5">Up To</span>
+                                    <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-none">
+                                        ${escapeHtml(offer.value)}
+                                    </div>
+                                </div>
+                                <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-white shrink-0">
+                                    ${getCategorySvg(offer.category)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-base text-white leading-snug mb-3">
+                                    ${escapeHtml(offer.title)}
+                                </h3>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700/80 text-[11px] font-medium text-slate-300">
+                                        <svg class="w-3 h-3 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                        ${escapeHtml(offer.country)}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700/80 text-[11px] font-medium text-slate-300">
+                                        <svg class="w-3 h-3 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                        ${escapeHtml(offer.device)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Claim CTA -->
+                            <button type="button" onclick="openClaimModal(${offer.idx})" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]">
+                                <span>Claim Reward &rarr;</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        /**
+         * 2-Step Claim Modal
+         */
+        function openClaimModal(index) {
+            const offer = offers[index];
+            if (!offer) return;
+
+            const badge = document.getElementById("modal-value-badge");
+            badge.textContent = offer.value || "Gift";
+            badge.style.background = `linear-gradient(135deg, ${offer.accent || "#10B981"}, #0f172a)`;
+
+            document.getElementById("modal-offer-category").textContent = offer.category || "Reward";
+            document.getElementById("modal-offer-title").textContent = offer.title || "Digital Reward";
+            document.getElementById("modal-continue-link").href = sanitizeUrl(offer.url);
+
+            const stepChecking = document.getElementById("modal-step-checking");
+            const stepReady = document.getElementById("modal-step-ready");
+            const progressBar = document.getElementById("modal-progress-bar");
+
+            stepChecking.classList.remove("hidden");
+            stepReady.classList.add("hidden");
+            progressBar.style.width = "0%";
+
+            const modal = document.getElementById("claim-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            clearInterval(progressInterval);
+            let pct = 0;
+            progressInterval = setInterval(() => {
+                pct += 8;
+                progressBar.style.width = `${Math.min(pct, 100)}%`;
+                if (pct >= 100) {
+                    clearInterval(progressInterval);
+                    setTimeout(() => {
+                        stepChecking.classList.add("hidden");
+                        stepReady.classList.remove("hidden");
+                    }, 80);
+                }
+            }, 60);
+        }
+
+        function closeClaimModal() {
+            clearInterval(progressInterval);
+            const modal = document.getElementById("claim-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        /**
+         * Admin Modal Logic
+         */
+        function openAdminModal() {
+            renderAdminRows();
+            const modal = document.getElementById("admin-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById("admin-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderAdminRows() {
+            const list = document.getElementById("admin-offers-list");
+            if (!list) return;
+
+            list.innerHTML = offers.map((offer, idx) => `
+                <div class="admin-offer-row bg-slate-900/75 border border-slate-800 rounded-2xl p-4 space-y-3" data-idx="${idx}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg">
+                            Offer #${escapeHtml(offer.id)}
+                        </span>
+                        <span class="text-[11px] text-slate-500">Slot ${idx + 1} of ${offers.length}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-5">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Offer Title</label>
+                            <input type="text" class="inp-title w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" value="${escapeHtml(offer.title)}">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Reward Value</label>
+                            <input type="text" class="inp-value w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold" value="${escapeHtml(offer.value)}">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Category</label>
+                            <input type="text" class="inp-category w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" value="${escapeHtml(offer.category)}">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Country Badge</label>
+                            <input type="text" class="inp-country w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" value="${escapeHtml(offer.country)}">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Device Badge</label>
+                            <input type="text" class="inp-device w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" value="${escapeHtml(offer.device)}">
+                        </div>
+                        <div class="sm:col-span-9">
+                            <label class="block text-[11px] font-bold text-emerald-400 mb-1">CPAGrip Affiliate URL</label>
+                            <input type="url" class="inp-url w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" value="${escapeHtml(offer.url)}">
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function collectAdminEdits() {
+            const rows = document.querySelectorAll(".admin-offer-row");
+            const updated = [];
+            rows.forEach((row, i) => {
+                const orig = offers[i] || {};
+                updated.push({
+                    id: orig.id || String(i + 1),
+                    title: row.querySelector(".inp-title").value.trim() || "Digital Reward",
+                    value: row.querySelector(".inp-value").value.trim() || "$100",
+                    category: row.querySelector(".inp-category").value.trim() || "Rewards",
+                    country: row.querySelector(".inp-country").value.trim() || "US / Global",
+                    device: row.querySelector(".inp-device").value.trim() || "All Devices",
+                    accent: orig.accent || "#10B981",
+                    url: sanitizeUrl(row.querySelector(".inp-url").value.trim())
+                });
+            });
+            offers = updated;
+        }
+
+        function saveAdminEdits() {
+            collectAdminEdits();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(offers));
+            } catch (err) {}
+            renderCategoryTabs();
+            renderOffersGrid();
+            closeAdminModal();
+            showToast("Offers updated and saved!");
+        }
+
+        function resetDefaultOffers() {
+            offers = JSON.parse(JSON.stringify(DEFAULT_OFFERS));
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {}
+            renderAdminRows();
+            renderCategoryTabs();
+            renderOffersGrid();
+            showToast("Reset to all 8 verified default offers.");
+        }
+
+        /**
+         * Export a clean, standalone index.html with all edits hardcoded
+         */
+        function downloadCleanHtml() {
+            collectAdminEdits();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(offers));
+            } catch (err) {}
+            renderCategoryTabs();
+            renderOffersGrid();
+
+            const clone = document.documentElement.cloneNode(true);
+            ["admin-top-bar", "claim-modal", "admin-modal", "toast"].forEach(id => {
+                const el = clone.querySelector("#" + id);
+                if (el) {
+                    el.classList.add("hidden");
+                    el.classList.remove("flex");
+                }
+            });
+
+            const gridEl = clone.querySelector("#offers-grid");
+            if (gridEl) gridEl.innerHTML = "";
+            const tabsEl = clone.querySelector("#category-tabs");
+            if (tabsEl) tabsEl.innerHTML = "";
+            const adminListEl = clone.querySelector("#admin-offers-list");
+            if (adminListEl) adminListEl.innerHTML = "";
+
+            let htmlOutput = "<!DOCTYPE html>\n" + clone.outerHTML;
+            const bakedBlock = `// __OFFERS_CONFIG_START__\n        const DEFAULT_OFFERS = ${JSON.stringify(offers, null, 12)};\n        // __OFFERS_CONFIG_END__`;
+            htmlOutput = htmlOutput.replace(/\/\/ __OFFERS_CONFIG_START__[\s\S]*?\/\/ __OFFERS_CONFIG_END__/, bakedBlock);
+
+            const blob = new Blob([htmlOutput], { type: "text/html;charset=utf-8" });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = downloadUrl;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+
+            showToast("Clean index.html downloaded!");
+        }
+
+        /**
+         * FAQ Accordion
+         */
+        function toggleFaq(btn) {
+            const panel = btn.nextElementSibling;
+            const icon = btn.querySelector(".faq-chevron");
+            if (!panel) return;
+            const isHidden = panel.classList.contains("hidden");
+            panel.classList.toggle("hidden");
+            if (icon) icon.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+        }
+
+        /**
+         * Utilities
+         */
+        function sanitizeUrl(raw) {
+            if (!raw) return "#";
+            return raw.trim().replace(/^https?:\/\//i, m => m.toLowerCase());
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            const text = document.getElementById("toast-message");
+            if (!toast || !text) return;
+            text.textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3000);
+        }
+
+        // Close modals on Escape key
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
+                closeClaimModal();
+                closeAdminModal();
+            }
+        });
+
+        // Boot Application
+        document.addEventListener("DOMContentLoaded", () => {
+            const yearEl = document.getElementById("year-span");
+            if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+            detectAdminMode();
+            loadOffers();
+            renderCategoryTabs();
+            renderOffersGrid();
+        });
+    </script>
+</body>
+</html>
